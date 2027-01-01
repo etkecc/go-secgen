@@ -17,12 +17,12 @@ import (
 const RSABits = 3072
 
 // Keypair generates ECDSA P-384 keypair for ssh (public key, private key)
-func Keypair() (string, string, error) {
+func Keypair() (public, private string, err error) {
 	return KeypairWithPassphrase("")
 }
 
 // KeypairWithPassphrase generates passphrase-protected ECDSA P-384 keypair for ssh (public key, private key)
-func KeypairWithPassphrase(passphrase string) (string, string, error) {
+func KeypairWithPassphrase(passphrase string) (public, private string, err error) {
 	privateKey, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	if err != nil {
 		return "", "", err
@@ -40,7 +40,7 @@ func KeypairWithPassphrase(passphrase string) (string, string, error) {
 }
 
 // DKIM generates DKIM signature and private key (TXT record, private key)
-func DKIM() (string, string, error) {
+func DKIM() (public, private string, err error) {
 	privateBytes, err := rsa.GenerateKey(rand.Reader, RSABits)
 	if err != nil {
 		return "", "", err
@@ -59,12 +59,12 @@ func DKIM() (string, string, error) {
 		Type:  "PRIVATE KEY",
 		Bytes: pkcs8,
 	}
-	private := pem.EncodeToMemory(pemblock)
+	privatePEM := pem.EncodeToMemory(pemblock)
 	dkim := []string{
 		"v=DKIM1",
 		"k=rsa",
 		"p=" + base64.StdEncoding.EncodeToString(publicBytes),
 	}
 
-	return strings.Join(dkim, "; "), string(private), nil
+	return strings.Join(dkim, "; "), string(privatePEM), nil
 }

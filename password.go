@@ -9,8 +9,10 @@ import (
 	"strings"
 )
 
-const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" // a-z A-Z 0-9
-const defaultLength = 64
+const (
+	charset       = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" // a-z A-Z 0-9
+	defaultLength = 64
+)
 
 var charsetlen = big.NewInt(int64(len(charset)))
 
@@ -23,7 +25,7 @@ func Password(length int) string {
 	var password strings.Builder
 
 	for range length {
-		index, _ := rand.Int(rand.Reader, charsetlen)
+		index, _ := rand.Int(rand.Reader, charsetlen) //nolint:errcheck // if reader errors here, you have bigger problems
 		password.WriteByte(charset[index.Int64()])
 	}
 
@@ -43,7 +45,7 @@ func Base64Bytes(length int) string {
 	}
 
 	randomBytes := make([]byte, length)
-	rand.Read(randomBytes) //nolint:errcheck // nothing could be done anyway
+	rand.Read(randomBytes)
 	return base64.StdEncoding.EncodeToString(randomBytes)
 }
 
@@ -54,6 +56,6 @@ func HexBytes(length int) string {
 	}
 
 	randomBytes := make([]byte, length)
-	rand.Read(randomBytes) //nolint:errcheck // nothing could be done anyway
+	rand.Read(randomBytes)
 	return hex.EncodeToString(randomBytes)
 }

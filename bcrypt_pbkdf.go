@@ -4,6 +4,7 @@ package secgen
 import (
 	"crypto/sha512"
 	"errors"
+	"slices"
 
 	"golang.org/x/crypto/blowfish" //nolint:staticcheck // OpenSSH bcrypt KDF requires Blowfish
 )
@@ -80,7 +81,7 @@ func bcryptHash(out, shapass, shasalt []byte) {
 		}
 	}
 	// Swap bytes due to different endianness.
-	for i := 0; i < 32; i += 4 {
-		out[i+3], out[i+2], out[i+1], out[i] = out[i], out[i+1], out[i+2], out[i+3]
+	for i := 0; i+4 <= len(out); i += 4 {
+		slices.Reverse(out[i : i+4])
 	}
 }

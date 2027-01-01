@@ -248,7 +248,7 @@ func TestOpenSSHCompatibility(t *testing.T) {
 			}
 
 			path := filepath.Join(t.TempDir(), "id_ecdsa")
-			if err := os.WriteFile(path, []byte(private), 0600); err != nil {
+			if err := os.WriteFile(path, []byte(private), 0o600); err != nil {
 				t.Fatalf("failed to write private key: %v", err)
 			}
 

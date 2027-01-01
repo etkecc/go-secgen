@@ -102,6 +102,6 @@ func marshalOpenSSHPrivateKey(key *ecdsa.PrivateKey, passphrase string) (*pem.Bl
 }
 
 func appendSSHString(dst, s []byte) []byte {
-	dst = binary.BigEndian.AppendUint32(dst, uint32(len(s)))
+	dst = binary.BigEndian.AppendUint32(dst, uint32(len(s))) //nolint:gosec // SSH fields are always small
 	return append(dst, s...)
 }
