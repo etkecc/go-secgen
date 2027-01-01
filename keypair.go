@@ -1,7 +1,8 @@
 package secgen
 
 import (
-	"crypto/ed25519"
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -9,32 +10,33 @@ import (
 	"encoding/pem"
 	"strings"
 
-	"github.com/mikesmitty/edkey"
 	"golang.org/x/crypto/ssh"
 )
 
 // RSABits used for DKIM keypair
 const RSABits = 3072
 
-// Keypair generates ed25519 keypair for ssh (public key, private key)
+// Keypair generates ECDSA P-384 keypair for ssh (public key, private key)
 func Keypair() (string, string, error) {
-	publicBytes, privateBytes, err := ed25519.GenerateKey(nil)
+	return KeypairWithPassphrase("")
+}
+
+// KeypairWithPassphrase generates passphrase-protected ECDSA P-384 keypair for ssh (public key, private key)
+func KeypairWithPassphrase(passphrase string) (string, string, error) {
+	privateKey, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	if err != nil {
 		return "", "", err
 	}
-	publicStruct, err := ssh.NewPublicKey(publicBytes)
+	publicKey, err := ssh.NewPublicKey(&privateKey.PublicKey)
+	if err != nil {
+		return "", "", err
+	}
+	block, err := marshalOpenSSHPrivateKey(privateKey, passphrase)
 	if err != nil {
 		return "", "", err
 	}
 
-	pemblock := &pem.Block{
-		Type:  "OPENSSH PRIVATE KEY",
-		Bytes: edkey.MarshalED25519PrivateKey(privateBytes),
-	}
-	private := pem.EncodeToMemory(pemblock)
-	public := ssh.MarshalAuthorizedKey(publicStruct)
-
-	return string(public), string(private), nil
+	return string(ssh.MarshalAuthorizedKey(publicKey)), string(pem.EncodeToMemory(block)), nil
 }
 
 // DKIM generates DKIM signature and private key (TXT record, private key)
